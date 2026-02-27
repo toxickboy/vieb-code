@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Internship & Placement Opportunity Board — browse, filter, and track internship and job opportunities all in one place." />
+  <title>OpportunityBoard — Smart Internship & Placement Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="brand-icon">🎯</span>
+        <span class="brand-text">OpportunityBoard</span>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="View switcher">
+        <button class="nav-tab active" id="tab-student" role="tab" aria-selected="true"  aria-controls="view-student"  onclick="switchView('student')">
+          <span class="tab-icon">🎓</span> Student View
+        </button>
+        <button class="nav-tab" id="tab-admin" role="tab" aria-selected="false" aria-controls="view-admin"  onclick="switchView('admin')">
+          <span class="tab-icon">🛠️</span> Admin Panel
+        </button>
+      </nav>
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        <span id="total-opps">0 Opportunities</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="hero-section">
+    <div class="hero-glow glow-1"></div>
+    <div class="hero-glow glow-2"></div>
+    <div class="hero-content">
+      <div class="hero-badge">✨ Centralized Opportunity Hub</div>
+      <h1 class="hero-title">Find Your <span class="gradient-text">Dream Opportunity</span></h1>
+      <p class="hero-subtitle">Discover internships and placements curated for your branch and year — all in one board.</p>
+      <div class="hero-stats" id="hero-stats">
+        <div class="stat-pill"><span id="stat-total">0</span> <span class="stat-label">Listed</span></div>
+        <div class="stat-pill"><span id="stat-interested">0</span> <span class="stat-label">Interests</span></div>
+        <div class="stat-pill"><span id="stat-companies">0</span> <span class="stat-label">Companies</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════  STUDENT VIEW  ══════════════════════════ -->
+  <main id="view-student" class="view active" role="tabpanel" aria-labelledby="tab-student">
+
+    <!-- Filter Bar -->
+    <div class="filter-bar glass-card" id="filter-bar">
+      <div class="filter-label">🔍 Filter Opportunities</div>
+      <div class="filters">
+        <div class="filter-group">
+          <label for="filter-type" class="filter-caption">Type</label>
+          <select id="filter-type" class="filter-select" onchange="applyFilters()">
+            <option value="">All Types</option>
+            <option value="Internship">Internship</option>
+            <option value="Placement">Placement</option>
+            <option value="Part-Time">Part-Time</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-branch" class="filter-caption">Branch</label>
+          <select id="filter-branch" class="filter-select" onchange="applyFilters()">
+            <option value="">All Branches</option>
+            <option value="CSE">CSE</option>
+            <option value="ECE">ECE</option>
+            <option value="ME">ME</option>
+            <option value="CE">CE</option>
+            <option value="EE">EE</option>
+            <option value="IT">IT</option>
+            <option value="All">Open to All</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-year" class="filter-caption">Year</label>
+          <select id="filter-year" class="filter-select" onchange="applyFilters()">
+            <option value="">All Years</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="All">All Years</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-search" class="filter-caption">Search</label>
+          <input type="text" id="filter-search" class="filter-input" placeholder="Title or company…" oninput="applyFilters()" />
+        </div>
+        <button class="btn-reset" onclick="resetFilters()" id="btn-reset-filters">Reset</button>
+      </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="results-info" id="results-info">
+      <span id="results-count">0 results</span>
+      <span class="sort-label">Sorted by latest</span>
+    </div>
+
+    <!-- Opportunity Cards Grid -->
+    <div class="cards-grid" id="cards-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state hidden" id="empty-state">
+      <div class="empty-icon">📭</div>
+      <h2 class="empty-title">No opportunities found</h2>
+      <p class="empty-desc">Try adjusting your filters, or check back later for new postings.</p>
+      <button class="btn-primary" onclick="resetFilters()">Clear Filters</button>
+    </div>
+
+  </main>
+
+  <!-- ══════════════════════════  ADMIN VIEW  ══════════════════════════ -->
+  <main id="view-admin" class="view hidden" role="tabpanel" aria-labelledby="tab-admin">
+
+    <div class="admin-layout">
+
+      <!-- Add Opportunity Form -->
+      <section class="admin-form-section glass-card" aria-labelledby="form-heading">
+        <h2 class="section-heading" id="form-heading">
+          <span class="section-icon">➕</span> Post New Opportunity
+        </h2>
+
+        <form id="opportunity-form" onsubmit="handleFormSubmit(event)" novalidate>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-title" class="form-label">Job / Internship Title <span class="req">*</span></label>
+              <input type="text" id="f-title" class="form-control" placeholder="e.g. Software Engineer Intern" required maxlength="80" />
+              <span class="field-error" id="err-title"></span>
+            </div>
+            <div class="form-group">
+              <label for="f-company" class="form-label">Company Name <span class="req">*</span></label>
+              <input type="text" id="f-company" class="form-control" placeholder="e.g. Google, TCS, Infosys" required maxlength="60" />
+              <span class="field-error" id="err-company"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-type" class="form-label">Opportunity Type <span class="req">*</span></label>
+              <select id="f-type" class="form-control" required>
+                <option value="">— Select Type —</option>
+                <option value="Internship">Internship</option>
+                <option value="Placement">Placement</option>
+                <option value="Part-Time">Part-Time</option>
+              </select>
+              <span class="field-error" id="err-type"></span>
+            </div>
+            <div class="form-group">
+              <label for="f-deadline" class="form-label">Application Deadline <span class="req">*</span></label>
+              <input type="date" id="f-deadline" class="form-control" required />
+              <span class="field-error" id="err-deadline"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-branch" class="form-label">Eligible Branch(es) <span class="req">*</span></label>
+              <select id="f-branch" class="form-control" required>
+                <option value="">— Select Branch —</option>
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="ME">ME</option>
+                <option value="CE">CE</option>
+                <option value="EE">EE</option>
+                <option value="IT">IT</option>
+                <option value="All">All Branches</option>
+              </select>
+              <span class="field-error" id="err-branch"></span>
+            </div>
+            <div class="form-group">
+              <label for="f-year" class="form-label">Eligible Year <span class="req">*</span></label>
+              <select id="f-year" class="form-control" required>
+                <option value="">— Select Year —</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="All">All Years</option>
+              </select>
+              <span class="field-error" id="err-year"></span>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="f-description" class="form-label">Description / Requirements</label>
+            <textarea id="f-description" class="form-control textarea" placeholder="Brief description of the role, skills needed, stipend, etc." maxlength="400" rows="3"></textarea>
+            <span class="char-count"><span id="desc-count">0</span>/400</span>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="f-link" class="form-label">Apply Link (URL)</label>
+            <input type="url" id="f-link" class="form-control" placeholder="https://company.com/apply" />
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="resetForm()" id="btn-cancel-edit" style="display:none">Cancel Edit</button>
+            <button type="submit" class="btn-primary btn-post" id="btn-submit">
+              <span class="btn-text">Post Opportunity</span>
+              <span class="btn-icon">🚀</span>
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- Manage Opportunities Table -->
+      <section class="admin-list-section glass-card" aria-labelledby="list-heading">
+        <div class="section-head-row">
+          <h2 class="section-heading" id="list-heading">
+            <span class="section-icon">📋</span> Manage Opportunities
+          </h2>
+          <button class="btn-danger-sm" onclick="confirmClearAll()" id="btn-clear-all">Clear All</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-table" aria-label="Opportunity management table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Type</th>
+                <th>Branch</th>
+                <th>Year</th>
+                <th>Deadline</th>
+                <th>Interested</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+          <div class="admin-empty hidden" id="admin-empty">
+            <p>No opportunities posted yet.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── TOAST NOTIFICATION ── -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ── CONFIRM MODAL ── -->
+  <div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal()">
+    <div class="modal glass-card" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-icon" id="modal-icon">⚠️</div>
+      <h3 class="modal-title" id="modal-title">Confirm Action</h3>
+      <p class="modal-body" id="modal-body">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()" id="modal-cancel">Cancel</button>
+        <button class="btn-danger" onclick="modalConfirmAction()" id="modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
